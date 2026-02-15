@@ -110,6 +110,8 @@
 </template>
 
 <script>
+import { loadTasks as loadTasksFromStore, saveTasks, loadNextId as loadNextIdFromStore, saveNextId } from './store/tasksStore.js'
+
 export default {
   name: 'App',
   data() {
@@ -137,45 +139,32 @@ export default {
   methods: {
     addTask() {
       if (this.newTask.trim()) {
-        this.tasks.push({
-          id: this.nextId++,
-          text: this.newTask.trim(),
-          completed: false
-        })
+        this.tasks.push({ id: this.nextId++, text: this.newTask.trim(), completed: false })
         this.newTask = ''
-        this.saveTasks()
+        saveTasks(this.tasks)
+        saveNextId(this.nextId)
       }
     },
     toggleTask(id) {
       const task = this.tasks.find(t => t.id === id)
       if (task) {
         task.completed = !task.completed
-        this.saveTasks()
+        saveTasks(this.tasks)
       }
     },
     deleteTask(id) {
       this.tasks = this.tasks.filter(t => t.id !== id)
-      this.saveTasks()
+      saveTasks(this.tasks)
     },
     clearCompleted() {
       if (confirm('Delete all completed tasks?')) {
         this.tasks = this.tasks.filter(t => !t.completed)
-        this.saveTasks()
+        saveTasks(this.tasks)
       }
-    },
-    saveTasks() {
-      localStorage.setItem('tasks', JSON.stringify(this.tasks))
-      localStorage.setItem('nextId', this.nextId)
     },
     loadTasks() {
-      const saved = localStorage.getItem('tasks')
-      const savedNextId = localStorage.getItem('nextId')
-      if (saved) {
-        this.tasks = JSON.parse(saved)
-      }
-      if (savedNextId) {
-        this.nextId = parseInt(savedNextId)
-      }
+      this.tasks = loadTasksFromStore()
+      this.nextId = loadNextIdFromStore()
     }
   },
   mounted() {
